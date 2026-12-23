@@ -48,8 +48,8 @@ jobs:
 
       - name: Install Apple Distribution Certificate (.p12) & Provisioning Profile
         env:
-          BUILD_CERTIFICATE_BASE64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
-          P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
+          BUILD_CERTIFICATE_BASE64: ${{ secrets.APPLE_DIST_CERT_BASE64 }}
+          P12_PASSWORD: ${{ secrets.APPLE_DIST_CERT_PASSWORD }}
           BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.BUILD_PROVISION_PROFILE_BASE64 }}
           KEYCHAIN_PASSWORD: "cars46-ci-temp-keychain"
         run: |
@@ -95,7 +95,7 @@ jobs:
       - name: Decode App Store Connect API Key (.p8)
         env:
           APP_STORE_CONNECT_API_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
-          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
         run: |
           if [ -z "$APP_STORE_CONNECT_API_KEY_BASE64" ]; then
             echo "::error::Missing secret APP_STORE_CONNECT_API_KEY_BASE64"
@@ -167,8 +167,8 @@ jobs:
       - name: Upload IPA to TestFlight (App Store Connect)
         working-directory: ios/App
         env:
-          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
         run: |
           IPA_FILE=$(find "$PWD/build/ipa" -name "*.ipa" | head -n 1)
           echo "Uploading $IPA_FILE to App Store Connect TestFlight..."
