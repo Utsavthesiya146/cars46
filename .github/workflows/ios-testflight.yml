@@ -106,13 +106,36 @@ jobs:
           echo "$APP_STORE_CONNECT_API_KEY_BASE64" | tr -d '\n\r ' | base64 --decode > "$KEY_PATH"
           echo "ASC_KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
 
-      - name: Update Build Number & Verify Bundle ID
+      - name: Update Build Number & Configure Manual Signing (App target only)
         working-directory: ios/App
         run: |
           BUILD_NUM=${{ github.run_number }}
-          echo "Setting CURRENT_PROJECT_VERSION=$BUILD_NUM"
-          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = ${BUILD_NUM};/g" App.xcodeproj/project.pbxproj
-          grep -E "PRODUCT_BUNDLE_IDENTIFIER|CURRENT_PROJECT_VERSION|MARKETING_VERSION" App.xcodeproj/project.pbxproj
+          echo "Setting CURRENT_PROJECT_VERSION=$BUILD_NUM and manual signing on App target only"
+          python3 - <<PYEOF
+          import re
+          path = "App.xcodeproj/project.pbxproj"
+          with open(path, "r") as f:
+              text = f.read()
+
+          # Update build number
+          text = re.sub(r"CURRENT_PROJECT_VERSION = [0-9]+;", "CURRENT_PROJECT_VERSION = ${BUILD_NUM};", text)
+
+          # Configure Manual signing ONLY on Release buildSettings of App target (504EC3181FED79650016851F)
+          pattern = r"(504EC3181FED79650016851F /\* Release \*/ = \{[\s\S]*?buildSettings = \{[\s\S]*?)CODE_SIGN_STYLE = Automatic;"
+          replacement = (
+              r'\1CODE_SIGN_STYLE = Manual;\n'
+              r'\t\t\t\tCODE_SIGN_IDENTITY = "Apple Distribution";\n'
+              r'\t\t\t\tDEVELOPMENT_TEAM = "${RESOLVED_TEAM_ID}";\n'
+              r'\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = "${PP_NAME}";\n'
+              r'\t\t\t\tPROVISIONING_PROFILE = "${PP_UUID}";'
+          )
+          new_text, count = re.subn(pattern, replacement, text, count=1)
+          assert count == 1, f"Expected 1 replacement for App Release signing, got {count}"
+
+          with open(path, "w") as f:
+              f.write(new_text)
+          PYEOF
+          grep -E "PRODUCT_BUNDLE_IDENTIFIER|CURRENT_PROJECT_VERSION|MARKETING_VERSION|CODE_SIGN_STYLE|CODE_SIGN_IDENTITY|PROVISIONING_PROFILE_SPECIFIER|DEVELOPMENT_TEAM" App.xcodeproj/project.pbxproj
 
       - name: Archive iOS App (.xcarchive)
         working-directory: ios/App
@@ -122,12 +145,7 @@ jobs:
             -scheme App \
             -configuration Release \
             -destination "generic/platform=iOS" \
-            -archivePath "$PWD/build/Cars46.xcarchive" \
-            CODE_SIGN_STYLE=Manual \
-            DEVELOPMENT_TEAM="$RESOLVED_TEAM_ID" \
-            CODE_SIGN_IDENTITY="Apple Distribution" \
-            PROVISIONING_PROFILE_SPECIFIER="$PP_NAME" \
-            PROVISIONING_PROFILE="$PP_UUID"
+            -archivePath "$PWD/build/Cars46.xcarchive"
 
       - name: Create ExportOptions.plist
         run: |
