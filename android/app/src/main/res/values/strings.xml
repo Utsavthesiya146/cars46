@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Cars46</string>
+    <string name="title_activity_main">Cars46</string>
+    <string name="package_name">in.cars46.app</string>
+    <string name="custom_url_scheme">in.cars46.app</string>
+</resources>

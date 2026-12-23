@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Secrets & Android signing (NEVER commit to GitHub!)
+android/keystore.properties
+android/local.properties
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+
+# Build outputs
+releases/
+android/app/build/
+android/build/
+android/.gradle/
+ios/App/Pods/
+ios/App/build/
+*.ipa
+*.xcarchive
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log

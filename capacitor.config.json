@@ -1,0 +1,26 @@
+{
+  "appId": "in.cars46.app",
+  "appName": "Cars46",
+  "webDir": "www",
+  "backgroundColor": "#171717",
+  "server": {
+    "url": "https://cars46.in/",
+    "cleartext": false,
+    "allowNavigation": [
+      "cars46.in",
+      "*.cars46.in"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false,
+    "backgroundColor": "#171717"
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "backgroundColor": "#171717",
+    "allowsLinkPreview": false,
+    "scrollEnabled": true
+  }
+}
