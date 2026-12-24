@@ -3,6 +3,8 @@ name: Build & Upload iOS to TestFlight
 on:
   push:
     branches: [ main ]
+    paths-ignore:
+      - '.github/workflows/ios-appetize-sim.yml'
   workflow_dispatch:
     inputs:
       runner:
